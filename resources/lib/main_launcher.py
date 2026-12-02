@@ -6,7 +6,7 @@ import sys
 import time
 from logger import log_message
 from providers import custom
-from vpn_config import PROVIDER_MAP
+from vpn_config import PROVIDER_MAP, MULLVAD_MIN_ACCOUNT_DIGITS, MULLVAD_MAX_ACCOUNT_DIGITS
 from vpn_core import run_update, install_service
 from state_manager import get_file_path, CONFIG_DIR, SYSTEMD_DIR
 import dialog
@@ -311,12 +311,32 @@ def run(argv):
                             content = content.decode("utf-8")
 
                         clean_account = "".join(content.split()).strip()
+                        account_digits = len(clean_account)
 
-                        if clean_account.isdigit() and len(clean_account) == 16:
+                        valid_account = (
+                            clean_account.isdigit()
+                            and MULLVAD_MIN_ACCOUNT_DIGITS <= account_digits
+                            <= MULLVAD_MAX_ACCOUNT_DIGITS
+                        )
+
+                        if valid_account:
                             addon_obj.setSetting(p_data["setting"], clean_account)
                             log_message(
                                 f"Imported Mullvad Account to dynamic target setting: {p_data['setting']}", 0
                             )
+
+                            if account_digits < MULLVAD_MAX_ACCOUNT_DIGITS:
+                                log_message(
+                                    f"Mullvad legacy account accepted ({account_digits} digits). "
+                                    "Mullvad recommends migration to a 16-digit account.", 1
+                                )
+                                dialog.show_ok(
+                                    "[B]≡ [ WireGuard Manager ] ≡[/B]",
+                                    f"[COLOR FFFFFF00]Legacy Mullvad account accepted "
+                                    f"({account_digits} digits).[/COLOR]\n\n"
+                                    "Mullvad recommends migrating to a new 16-digit account. "
+                                    "Contact support@mullvad.net to transfer remaining time."
+                                )
 
                             owned_val = addon_obj.getSetting("wg_owned").lower() == "true"
 
@@ -336,7 +356,8 @@ def run(argv):
                             log_message("Main Launcher: Invalid Mullvad account token length or format rejected", 2)
                             dialog.show_ok(
                                 "[B]≡ [ WireGuard MANAGER ERROR ] ≡[/B]",
-                                "[COLOR FFFFFF00]Selected file does not contain a valid 16-digit Mullvad account.[/COLOR]"
+                                "[COLOR FFFFFF00]Selected file does not contain a valid Mullvad account "
+                                f"({MULLVAD_MIN_ACCOUNT_DIGITS}-{MULLVAD_MAX_ACCOUNT_DIGITS} digits).[/COLOR]"
                             )
                     else:
                         log_message("Main Launcher: Mullvad account import cancelled by user", 0)

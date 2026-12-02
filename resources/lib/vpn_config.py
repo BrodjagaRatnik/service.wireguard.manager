@@ -26,6 +26,8 @@ def get_hardware_model():
     return ""
 
 
+MULLVAD_MIN_ACCOUNT_DIGITS = 11
+MULLVAD_MAX_ACCOUNT_DIGITS = 16
 MODEL_STRING = get_hardware_model()
 PI5 = 'pi 5' in MODEL_STRING or 'raspberry pi 5' in MODEL_STRING
 PI4 = 'pi 4' in MODEL_STRING or 'raspberry pi 4' in MODEL_STRING

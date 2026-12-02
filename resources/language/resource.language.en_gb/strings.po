@@ -317,10 +317,12 @@ msgid "►Import Mullvad account from File¦ Select a txt file containing your M
 msgstr "►Import Mullvad account from File¦ Select a txt file containing your Mullvad account.◄"
 
 msgctxt "#32078"
-msgid "File Format for Import: ¦ Line 1: Your Mullvad account number ¦ Make sure there are no extra spaces or empty lines in the text file."
-msgstr "File Format for Import: ¦ Line 1: Your Mullvad account number ¦ Make sure there are no extra spaces or empty lines in the text file."
+msgid "File Format for Import: ¦ Line 1: Your Mullvad account number ¦ Make sure there are no extra spaces or empty lines in the text file. ¦ Mullvad account number (11–16 digits). Legacy numbers are accepted; Mullvad recommends migrating to a 16-digit account."
+msgstr "File Format for Import: ¦ Line 1: Your Mullvad account number ¦ Make sure there are no extra spaces or empty lines in the text file. ¦ Mullvad account number (11–16 digits). Legacy numbers are accepted; Mullvad recommends migrating to a 16-digit account."
 
-
+msgctxt "#32079"
+msgid "Mullvad account number (11–16 digits). Legacy numbers are accepted; Mullvad recommends migrating to a 16-digit account."
+msgstr "Mullvad account number (11–16 digits). Legacy numbers are accepted; Mullvad recommends migrating to a 16-digit account."
 
 msgctxt "#32992"
 msgid "Independent project, not affiliated with NordVPN. Use at your own risk, read Terms of Service!"

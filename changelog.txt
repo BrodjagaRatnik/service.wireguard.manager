@@ -1,6 +1,13 @@
 CHANGELOG
 =========
 
+v1.6.0 (02-12-2026)
+- Mullvad: legacy account numbers please test
+- Mullvad: import now accepts legacy account numbers (11-16 digits), previously only 16-digit numbers were allowed
+- Mullvad: accounts shorter than 16 digits show a migration notice; Mullvad support can transfer remaining time to a new 16-digit account
+- Mullvad: validation bounds are now resolved dynamically from vpn_config (MULLVAD_MIN/MAX_ACCOUNT_DIGITS), removing hardcoded limits from the launcher
+  Mullvad: import error dialog now states the accepted digit range dynamically
+
 v1.5.9 (14-11-2026)
 - DNS Leak Test: corrected misleading "No VPN connection available" error shown when the test service itself was unreachable
 - DNS Leak Test: session ID and payload failures now show a clear error dialog instead of silently closing the progress dialog

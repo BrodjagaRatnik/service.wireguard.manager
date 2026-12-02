@@ -100,7 +100,7 @@
 					<data>RunScript(service.wireguard.manager, mode=import_mullvad)</data>
 					<control type="button" format="action"/>
 				</setting>
-				<setting id="account_number" parent="vpn_provider" type="string" label="32071">
+				<setting id="account_number" parent="vpn_provider" type="string" label="32071" help="32079">
 					<dependencies>
 						<dependency type="visible" setting="vpn_provider">2</dependency>
 					</dependencies>

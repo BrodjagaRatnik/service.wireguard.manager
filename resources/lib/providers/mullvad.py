@@ -55,9 +55,8 @@ class MullvadApi:
 
     @functools.cached_property
     def web_token(self) -> str:
-        from wm_utils import safe_decrypt_password
         body = {
-            "account_number": safe_decrypt_password(self.account_number),
+            "account_number": self.account_number,
         }
         req = urllib.request.Request(f"{MullvadApi.HOST}/auth/v1/webtoken")
         req.add_header("Content-Type", "application/json")
@@ -357,7 +356,7 @@ class Mullvad:
             if self.mullvad_config.wg_dns:
                 dns_str = ", ".join([str(x) for x in self.mullvad_config.wg_dns])
             else:
-                dns_str = "100.64.0.63, 100.64.0.7"
+                dns_str = "10.64.0.1 ,100.64.0.6"
 
             if device:
                 self.mullvad_config.create_wg_configs(
@@ -442,7 +441,7 @@ class Mullvad:
             sys.exit(1)
 
         if len(multihop_servers) == 1:
-            return multihop_servers
+            return multihop_servers[0]
         else:
             log_message(
                 f"Multihop node selection conflict: Expected exactly 1 match for prefix '{self._wg_multihop_server}', "
