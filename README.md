@@ -1,15 +1,12 @@
 [![CodeQL Advanced](https://github.com/BrodjagaRatnik/service.wireguard.manager/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/BrodjagaRatnik/service.wireguard.manager/actions/workflows/codeql.yml)
 ![Last Commit](https://shields.io/github/last-commit/BrodjagaRatnik/service.wireguard.manager)
 ![Build Status](https://github.com/BrodjagaRatnik/service.wireguard.manager/actions/workflows/test_addon.yml/badge.svg)
----
 # WireGuard VPN Manager
 ![Release](https://img.shields.io/github/v/release/BrodjagaRatnik/service.wireguard.manager)
 ![Size](https://img.shields.io/github/repo-size/BrodjagaRatnik/service.wireguard.manager)
 ![License](https://img.shields.io/github/license/BrodjagaRatnik/service.wireguard.manager)
----
 
 A lightweight, high-performance Kodi service addon for **LibreELEC 11, 12, and 13+**. Built entirely in pure Python with a memory-isolated, lazy-loaded architecture, this tool manages WireGuard connections natively via `connmanctl`. It features a zero-leak, kernel-level firewall **killswitch** with automatic LAN whitelisting to guarantee complete data privacy if the tunnel drops. Fully architecture-independent, it provides a rock-solid experience that runs flawlessly on everything from legacy **Raspberry Pi 2 / 3b** hardware to modern **Raspberry Pi 4 / 5** and **x86 HTPC** systems.
-
 > [!IMPORTANT]
 > ### 🐧 Looking for the Linux Desktop Version?
 > If you are running a standalone Linux distribution (Debian, Mint, Ubuntu, LMDE), use the dedicated repository here:  
@@ -17,7 +14,6 @@ A lightweight, high-performance Kodi service addon for **LibreELEC 11, 12, and 1
 > *(Note: Distro testers are welcome!)*
 
 ## 📖 Documentation
-
 All documentation lives on the **[Wiki](https://github.com/BrodjagaRatnik/service.wireguard.manager/wiki)** — installation, setup, provider tokens, custom VPN providers import, settings, diagnostics, and troubleshooting.
 
 Popular starting points: **[Installation & Setup](https://github.com/BrodjagaRatnik/service.wireguard.manager/wiki/Installation-&-Setup)** · **[Features](https://github.com/BrodjagaRatnik/service.wireguard.manager/wiki/Features)** · **[Settings Explained](https://github.com/BrodjagaRatnik/service.wireguard.manager/wiki/Settings-Explained)**
@@ -27,8 +23,6 @@ If you already know what you're doing, grab the repository installer here:
 **[📦 Download Doemela Repo ZIP](https://github.com/BrodjagaRatnik/doemela-kodi-repo/tree/main/zips/repository.doemela)**
 
 > **Tip:** Installing via the Repository is the recommended method. It ensures you receive **automatic updates** for bug fixes and new Raspberry Pi 5 performance optimizations as soon as they are released.
-
 <img src="resources/media/screenshot00002.jpg" alt="Alt text" width="800">
 
----
 *Created by Doemela*
