@@ -1,6 +1,13 @@
 CHANGELOG
 =========
 
+v1.6.1 (23-12-2026)
+- Fixed empty VPN menu when a custom profile carries its own Name label
+- Custom: the Name field keeps the label from the source file and gains the Custom_ prefix only when it is missing
+- Custom: an already existing profile is never renamed, addon and ConnMan keep the same label
+- Menu and trigger list now recognise stored custom profile names, matching only WireGuard services
+- Custom: Name field is written once, duplicate Name lines are removed
+
 v1.6.0 (02-12-2026)
 - Mullvad: legacy account numbers please test
 - Mullvad: import now accepts legacy account numbers (11-16 digits), previously only 16-digit numbers were allowed

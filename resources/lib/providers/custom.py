@@ -120,12 +120,25 @@ def discover_configs(source_dir):
     return discovered
 
 
+def _label_from_source(lines, fallback_name):
+    for line in lines:
+        stripped = line.strip()
+        if not stripped.startswith("Name ="):
+            continue
+        source_label = stripped.split("=", 1)[1].strip().strip('"')
+        if len(source_label) >= 3:
+            return source_label
+        return fallback_name
+    return fallback_name
+
+
 def _import_file(source_path, config_dir):
     try:
         base = os.path.basename(source_path)
         clean_name = base.lower().replace('.config', '').replace('.conf', '').replace('custom_', '').capitalize()
         dest_name = f"custom_{clean_name.lower()}.config"
         dest_path = os.path.join(config_dir, dest_name)
+        dest_exists = os.path.exists(dest_path)
 
         with open(source_path, 'r') as f:
             lines = f.readlines()
@@ -135,20 +148,25 @@ def _import_file(source_path, config_dir):
             _dispatch_log(f"Custom Provider: Converted standard WireGuard layout to ConnMan for {clean_name}.",
                           "LOGINFO")
 
+        source_label = _label_from_source(lines, clean_name)
+        normalized_label = source_label
+        if not source_label.lower().startswith('custom'):
+            normalized_label = f"Custom_{source_label}"
+
         new_lines = []
-        name_found = False
+        name_written = False
         for line in lines:
             if line.strip().startswith('Name ='):
-                new_lines.append(line)
-                name_found = True
-            else:
-                new_lines.append(line)
+                if dest_exists:
+                    new_lines.append(line)
+                elif not name_written:
+                    new_lines.append(f"Name = {normalized_label}\n")
+                name_written = True
+                continue
+            new_lines.append(line)
 
-        if not name_found:
-            if clean_name.lower().startswith('custom'):
-                new_lines.insert(1, f"Name = {clean_name}\n")
-            else:
-                new_lines.insert(1, f"Name = Custom_{clean_name}\n")
+        if not name_written:
+            new_lines.insert(1, f"Name = {normalized_label}\n")
 
         with open(dest_path, 'w') as f:
             f.writelines(new_lines)

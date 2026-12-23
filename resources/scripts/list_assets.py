@@ -14,6 +14,7 @@ from logger import log_message
 from dialog import show_ok, notify_custom
 from vpn_config import PROVIDER_MAP
 import state_manager
+from service_matcher import collect_custom_profile_names
 
 try:
     import xbmc
@@ -49,6 +50,10 @@ def _provider_match_terms():
     return terms
 
 
+def _custom_match_terms():
+    return [str(name).lower() for name in collect_custom_profile_names()]
+
+
 def _profile_file_prefixes():
     prefixes = []
     for provider in PROVIDER_MAP.values():
@@ -64,14 +69,19 @@ def get_connman_services():
     try:
         output = subprocess.check_output(["connmanctl", "services"], text=True)
         match_terms = _provider_match_terms()
+        custom_terms = _custom_match_terms()
         for line in output.splitlines():
             lowered_line = line.lower()
-            if not any(term in lowered_line for term in match_terms):
-                continue
             parts = line.split()
             if len(parts) < 2:
                 continue
             service_id = parts[-1]
+            provider_hit = any(term in lowered_line for term in match_terms)
+            custom_hit = service_id.startswith("vpn_") and any(
+                term in lowered_line for term in custom_terms
+            )
+            if not (provider_hit or custom_hit):
+                continue
             name_tokens = line.replace(service_id, "").split()
             while name_tokens and name_tokens[0].startswith("*"):
                 name_tokens = name_tokens[1:]

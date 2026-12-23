@@ -2,6 +2,7 @@
 import os
 import json
 import re
+from logger import log_message
 from state_manager import get_file_path, CONFIG_DIR
 
 
@@ -232,3 +233,29 @@ def find_profile_for_target(provider_name, vpn_target):
     if resolver is None:
         return None
     return resolver(vpn_target)
+
+
+def collect_custom_profile_names():
+    names = []
+    try:
+        entries = sorted(os.listdir(CONFIG_DIR))
+    except OSError as scan_fault:
+        log_message(f"Service Matcher: profile scan failed: {scan_fault}", 3)
+        return names
+    for entry in entries:
+        if not entry.lower().endswith(".config"):
+            continue
+        profile_path = os.path.join(CONFIG_DIR, entry)
+        try:
+            with open(profile_path, "r", encoding="utf-8") as profile_handle:
+                for raw_line in profile_handle:
+                    stripped = raw_line.strip()
+                    if not stripped.startswith("Name ="):
+                        continue
+                    candidate = stripped.split("=", 1)[1].strip().strip('"')
+                    if len(candidate) >= 3 and candidate not in names:
+                        names.append(candidate)
+                    break
+        except OSError as read_fault:
+            log_message(f"Service Matcher: profile read failed for {entry}: {read_fault}", 3)
+    return names

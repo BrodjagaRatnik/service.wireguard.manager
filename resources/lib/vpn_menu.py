@@ -10,6 +10,7 @@ from vpn_config import (
 from logger import log_message
 import vpn_ops
 from state_manager import get_file_path, get_active_vpn
+from service_matcher import collect_custom_profile_names
 
 try:
     import xbmc
@@ -53,10 +54,19 @@ def show_menu(media_path, provider_index):
             mapping.append("DISCONNECT")
 
         valid_prefixes = [p["name"] for p in PROVIDER_MAP.values()] + ["Manual", "custom"]
+        custom_names = collect_custom_profile_names()
 
         for s in lines:
-            if any(p in s for p in valid_prefixes):
-                sid = s.split()[-1]
+            parts = s.split()
+            if not parts:
+                continue
+            sid = parts[-1]
+            lowered_line = s.lower()
+            provider_hit = any(term.lower() in lowered_line for term in valid_prefixes)
+            custom_hit = sid.startswith("vpn_") and any(
+                term.lower() in lowered_line for term in custom_names
+            )
+            if provider_hit or custom_hit:
                 name_tokens = s.replace(sid, "").split()
                 while name_tokens and name_tokens[0].startswith("*"):
                     name_tokens = name_tokens[1:]
