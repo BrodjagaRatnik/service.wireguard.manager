@@ -1,4 +1,5 @@
 """ LibreELEC .resources/lib/providers/custom.py """
+import ipaddress
 import os
 import sys
 
@@ -52,6 +53,14 @@ def _split_endpoint(endpoint_value):
     return candidate, ''
 
 
+def _is_literal_ip(host_value):
+    try:
+        ipaddress.ip_address(host_value.strip('[]'))
+        return True
+    except ValueError:
+        return False
+
+
 def _collect_section_values(raw_lines):
     interface_values = {}
     peer_values = {}
@@ -83,7 +92,15 @@ CONNMAN_DEFAULT_MTU = '1420'
 
 def _convert_wireguard_standard(raw_lines):
     interface_values, peer_values = _collect_section_values(raw_lines)
-    host_address, endpoint_port = _split_endpoint(peer_values.get('Endpoint', ''))
+    endpoint_value = peer_values.get('Endpoint', '')
+    host_address, endpoint_port = _split_endpoint(endpoint_value)
+    if not _is_literal_ip(host_address):
+        _dispatch_log(
+            f"Custom Provider: Conversion rejected, Endpoint '{endpoint_value}' is not an IP address. "
+            "ConnMan requires a literal IP in Host (FQDN not supported): resolve it with "
+            f"'nslookup {host_address}' and put the IPv4 in Endpoint = <ip>:<port>.",
+            "LOGERROR")
+        return None, host_address
     endpoint_port = endpoint_port or CONNMAN_DEFAULT_LISTEN_PORT
     ordered_fields = [
         ('Host', host_address),
@@ -101,7 +118,7 @@ def _convert_wireguard_standard(raw_lines):
     for field_name, field_value in ordered_fields:
         if field_value:
             converted.append(f"{field_name} = {field_value}\n")
-    return converted
+    return converted, None
 
 
 def discover_configs(source_dir):
@@ -132,7 +149,7 @@ def _label_from_source(lines, fallback_name):
     return fallback_name
 
 
-def _import_file(source_path, config_dir):
+def _import_file(source_path, config_dir, rejected_collector=None):
     try:
         base = os.path.basename(source_path)
         clean_name = base.lower().replace('.config', '').replace('.conf', '').replace('custom_', '').capitalize()
@@ -144,7 +161,20 @@ def _import_file(source_path, config_dir):
             lines = f.readlines()
 
         if _is_standard_layout(lines):
-            lines = _convert_wireguard_standard(lines)
+            converted_lines, rejected_host = _convert_wireguard_standard(lines)
+            if converted_lines is None:
+                _dispatch_log(
+                    f"Custom Provider: Skipped {clean_name}, no literal IP endpoint to convert.", "LOGERROR")
+                if rejected_collector is not None:
+                    rejected_collector.append((clean_name, rejected_host))
+                else:
+                    try:
+                        import dialog
+                        dialog.show_endpoint_host_error(clean_name, rejected_host)
+                    except Exception as dialog_fault:
+                        _dispatch_log(f"Custom Provider: Error dialog failed: {dialog_fault}", "LOGERROR")
+                return False, None
+            lines = converted_lines
             _dispatch_log(f"Custom Provider: Converted standard WireGuard layout to ConnMan for {clean_name}.",
                           "LOGINFO")
 
@@ -195,6 +225,7 @@ def update_directory(source_dir, config_dir, progress_callback=None):
     if not os.path.exists(config_dir):
         os.makedirs(config_dir, exist_ok=True)
 
+    rejected_collector = []
     for position, file_path in enumerate(valid_files, start=1):
         stem = os.path.basename(file_path)
         progress_label = stem.lower().replace('.config', '').replace('.conf', '').replace('custom_', '').capitalize()
@@ -203,11 +234,14 @@ def update_directory(source_dir, config_dir, progress_callback=None):
                 progress_callback(position, len(valid_files), progress_label)
             except Exception:
                 pass
-        success, _ = _import_file(file_path, config_dir)
+        success, _ = _import_file(file_path, config_dir, rejected_collector)
         if success is True:
             summary["imported"] += 1
         else:
             summary["skipped"] += 1
+
+    if rejected_collector:
+        summary["rejected"] = rejected_collector
 
     return summary
 

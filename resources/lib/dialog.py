@@ -196,6 +196,34 @@ def show_ok(title, message):
         log_message(f"Dialog: OK dialog dispatch failure: {dialog_fault}", 3)
 
 
+def show_endpoint_host_error(profile_name, endpoint_host):
+    title = "[B][COLOR ffff0000]▀■▄ IMPORT REJECTED ▄■▀[/COLOR][/B]"
+    msg = (
+        f"[B][COLOR FFFFFF00]{profile_name}[/COLOR][/B]\n\n"
+        f"Host [COLOR FFFF8C00]{endpoint_host}[/COLOR] is not an IP address.\n"
+        "[B]ConnMan on LibreELEC accepts only a literal IP in the Host field, not a domain name.[/B]\n\n"
+        "Resolve the hostname and write the result as Endpoint = <ip>:<port>."
+    )
+    show_ok(title, msg)
+
+
+def format_endpoint_host_errors(rejected_profiles):
+    if not rejected_profiles:
+        return ""
+    listed = "\n".join(
+        f"  [COLOR FFFF8C00]{profile_name}[/COLOR] -> {endpoint_host}"
+        for profile_name, endpoint_host in rejected_profiles[:10]
+    )
+    if len(rejected_profiles) > 10:
+        listed += f"\n  [COLOR FFFF8C00]... and {len(rejected_profiles) - 10} more[/COLOR]"
+    return (
+        f"\n\n[B][COLOR ffff0000]REJECTED - Host is not an IP address:[/COLOR][/B]\n"
+        f"{listed}\n"
+        "[B]ConnMan on LibreELEC accepts only a literal IP in Host, not a domain name.[/B]\n"
+        "Resolve the hostname and write the result as Endpoint = <ip>:<port>."
+    )
+
+
 def confirm_yes_no(title, message):
     if HAS_KODI is False:
         return False

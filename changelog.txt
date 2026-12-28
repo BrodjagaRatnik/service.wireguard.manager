@@ -1,6 +1,11 @@
 CHANGELOG
 =========
 
+v1.6.2 (28-12-2026)
+- Custom: standard .conf conversion is rejected when Endpoint holds a hostname instead of an IP
+- Custom: the failing profile is not written to the settings dir; a dialog shows the offending Host value
+- Custom: ConnMan requires a literal IP in Host, FQDN endpoints must be resolved before import
+
 v1.6.1 (23-12-2026)
 - Fixed empty VPN menu when a custom profile carries its own Name label
 - Custom: the Name field keeps the label from the source file and gains the Custom_ prefix only when it is missing

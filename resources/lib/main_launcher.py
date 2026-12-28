@@ -59,17 +59,20 @@ def _run_custom_directory_import(addon_obj, source_dir):
 
     addon_obj.setSetting("custom_path", source_dir)
 
+    rejected_profiles = summary.get("rejected") or []
+    rejected_block = dialog.format_endpoint_host_errors(rejected_profiles)
+
     if summary["imported"] > 0:
         title = "[B]≡ [ WireGuard Manager ] ≡[/B]"
         msg = f"[COLOR FFFFFF00]Imported {summary['imported']} profiles.[/COLOR]\n"
         if summary["skipped"] > 0:
             msg += f"Skipped {summary['skipped']} invalid or duplicate files."
-        dialog.show_ok(title, msg)
+        dialog.show_ok(title, msg + rejected_block)
         dialog.notify_custom(_ACTION_REQUIRED_TITLE, _ACTION_REQUIRED_MESSAGE, "icon.png", 1500)
     else:
         title = "[B]≡ [ WireGuard MANAGER ERROR ] ≡[/B]"
         msg = "[COLOR FFFFFF00]No valid WireGuard profiles found in the selected folder.[/COLOR]"
-        dialog.show_ok(title, msg)
+        dialog.show_ok(title, msg + rejected_block)
 
 
 def run(argv):
